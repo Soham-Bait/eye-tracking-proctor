@@ -2,21 +2,20 @@ import cv2
 import numpy as np
 
 
-LEFT_EYE = [33, 160, 158, 133, 153, 144]
-RIGHT_EYE = [362, 385, 387, 263, 373, 380]
+LEFT_EYE = [36, 37, 38, 39, 40, 41]
+RIGHT_EYE = [42, 43, 44, 45, 46, 47]
 
 
 class EyeTracker:
 
     def get_eye_region(self, frame, landmarks, eye_indices):
 
-        h, w, _ = frame.shape
-
         points = []
 
         for idx in eye_indices:
-            x = int(landmarks[idx].x * w)
-            y = int(landmarks[idx].y * h)
+
+            x, y = landmarks[idx]
+
             points.append((x, y))
 
         points = np.array(points)

@@ -23,12 +23,12 @@ while True:
     if frame is None:
         break
 
-    # Resize frame for consistent UI
-    frame = cv2.resize(frame, (960, 720))
+    # Resize frame (smaller = faster)
+    frame = cv2.resize(frame, (640, 480))
 
     frame_count += 1
 
-    # Skip frames to reduce computation
+    # Skip frames for performance
     if frame_count % 3 != 0:
 
         cv2.imshow("Proctor Monitor", frame)
@@ -39,11 +39,11 @@ while True:
         continue
 
 
-    results = detector.detect(frame)
+    faces = detector.detect(frame)
 
-    if results.face_landmarks:
+    if faces:
 
-        for face_landmarks in results.face_landmarks:
+        for face_landmarks in faces:
 
             eye = tracker.get_eye_region(
                 frame,
@@ -57,7 +57,6 @@ while True:
 
                 alert = monitor.check_attention(direction)
 
-                # ---- STATUS TEXT ----
                 cv2.putText(
                     frame,
                     f"Gaze: {direction}",
@@ -78,7 +77,6 @@ while True:
                     2
                 )
 
-                # ---- ALERT ----
                 if alert:
 
                     cv2.putText(
@@ -110,3 +108,4 @@ while True:
 
 
 camera.release()
+cv2.destroyAllWindows()

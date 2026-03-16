@@ -1,43 +1,39 @@
 import cv2
-import mediapipe as mp
-
-BaseOptions = mp.tasks.BaseOptions
-FaceLandmarker = mp.tasks.vision.FaceLandmarker
-FaceLandmarkerOptions = mp.tasks.vision.FaceLandmarkerOptions
-VisionRunningMode = mp.tasks.vision.RunningMode
+import dlib
 
 
 class FaceMeshDetector:
 
     def __init__(self):
 
-        options = FaceLandmarkerOptions(
-            base_options=BaseOptions(
-                model_asset_path="face_landmarker.task"
-            ),
-            running_mode=VisionRunningMode.VIDEO,
-            num_faces=1
+        self.detector = dlib.get_frontal_face_detector()
+
+        self.predictor = dlib.shape_predictor(
+            "shape_predictor_68_face_landmarks.dat"
         )
-
-        self.detector = FaceLandmarker.create_from_options(options)
-
-        self.timestamp = 0
 
 
     def detect(self, frame):
 
-        rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
 
-        mp_image = mp.Image(
-            image_format=mp.ImageFormat.SRGB,
-            data=rgb
-        )
+        faces = self.detector(gray)
 
-        self.timestamp += 1
+        results = []
 
-        result = self.detector.detect_for_video(
-            mp_image,
-            self.timestamp
-        )
+        for face in faces:
 
-        return result
+            landmarks = self.predictor(gray, face)
+
+            points = []
+
+            for i in range(68):
+
+                x = landmarks.part(i).x
+                y = landmarks.part(i).y
+
+                points.append((x, y))
+
+            results.append(points)
+
+        return results
